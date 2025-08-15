@@ -2,8 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Bot, User } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Menu } from 'lucide-react';
 import MainSidebar from './main-sidebar';
 import { member } from '@/lib/mock-data';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -37,6 +37,9 @@ export default function Header() {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-[240px] p-0">
+             <SheetHeader className="p-4 border-b">
+                <SheetTitle className="text-left">Navigation Menu</SheetTitle>
+             </SheetHeader>
             <MainSidebar isMobile />
           </SheetContent>
         </Sheet>
