@@ -8,15 +8,19 @@
       }
     },
     "chat_logs": {
-      // Allow any authenticated user to read from the chat_logs collection.
-      ".read": "auth != null",
-       // Allow any authenticated user to write to the chat_logs collection.
-      ".write": "auth != null"
+      "$logId": {
+        // Allow a user to read a chat log if their UID matches the memberId in the document.
+        ".read": "auth != null && auth.uid == resource.data.memberId",
+        // Allow any authenticated user to create a new chat log.
+        // You might want to restrict this further, e.g., only the member or a team member can write.
+        ".write": "auth != null"
+      }
     },
     "members": {
       "$uid": {
         // Allow a user to read their own member document
         ".read": "auth != null && auth.uid == $uid",
+        // For now, let's keep writes restricted. In a real app, you'd allow specific fields to be updated.
         ".write": "auth != null && auth.uid == $uid",
 
         "healthEvents": {
