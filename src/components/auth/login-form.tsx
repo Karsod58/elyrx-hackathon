@@ -1,6 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
+} from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -45,31 +54,61 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isSignUp, setIsSignUp] = useState(false);
+  const router = useRouter();
+  const { toast } = useToast();
 
-  const handleGoogleSignIn = () => {
-    setIsLoading(true);
-    // Placeholder for Google Sign-In logic
-    console.log('Signing in with Google...');
-    setTimeout(() => setIsLoading(false), 2000);
+  const handleAuthError = (error: any) => {
+    console.error(error);
+    toast({
+      variant: 'destructive',
+      title: 'Authentication Error',
+      description: error.message || 'An unexpected error occurred.',
+    });
   };
 
-  const handleEmailSignIn = (e: React.FormEvent) => {
+  const handleGoogleSignIn = async () => {
+    setIsLoading(true);
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push('/');
+    } catch (error) {
+      handleAuthError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Placeholder for Email Sign-In logic
-    console.log('Signing in with email...');
-    setTimeout(() => setIsLoading(false), 2000);
+    try {
+      if (isSignUp) {
+        await createUserWithEmailAndPassword(auth, email, password);
+        toast({ title: "Success!", description: "Account created successfully. You are now logged in." });
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+      router.push('/');
+    } catch (error) {
+      handleAuthError(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle className="text-2xl">Sign In</CardTitle>
+        <CardTitle className="text-2xl">{isSignUp ? 'Sign Up' : 'Sign In'}</CardTitle>
         <CardDescription>
-          Enter your email below to sign in to your account.
+          Enter your details below to {isSignUp ? 'create an account' : 'sign in'}.
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleEmailSignIn}>
+      <form onSubmit={handleEmailAuth}>
         <CardContent className="grid gap-4">
           <Button
             variant="outline"
@@ -97,23 +136,38 @@ export default function LoginForm() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="m@example.com" required disabled={isLoading} />
+            <Input 
+              id="email" 
+              type="email" 
+              placeholder="m@example.com" 
+              required 
+              disabled={isLoading} 
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+            />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required disabled={isLoading} />
+            <Input 
+              id="password" 
+              type="password" 
+              required 
+              disabled={isLoading}
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+            />
           </div>
         </CardContent>
         <CardFooter className="flex flex-col">
           <Button className="w-full" type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Sign in
+            {isSignUp ? 'Sign up' : 'Sign in'}
           </Button>
           <div className="mt-4 text-center text-sm">
-            Don't have an account?{' '}
-            <a href="#" className="underline">
-              Sign up
-            </a>
+            {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
+            <button type="button" onClick={() => setIsSignUp(!isSignUp)} className="underline">
+              {isSignUp ? 'Sign in' : 'Sign up'}
+            </button>
           </div>
         </CardFooter>
       </form>

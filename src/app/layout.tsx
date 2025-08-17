@@ -1,29 +1,41 @@
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+'use client';
+
+import { usePathname } from 'next/navigation';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import MainSidebar from '@/components/layout/main-sidebar';
 import Header from '@/components/layout/header';
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-
-export const metadata: Metadata = {
-  title: 'Elyx Insights',
-  description: 'AI-Powered Health Journey Visualization',
-};
+import { useAuth } from '@/hooks/use-auth';
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { requireAuth } = useAuth();
+  const pathname = usePathname();
+
+  if (pathname !== '/auth') {
+    requireAuth();
+  }
+
+  if (pathname === '/auth') {
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <body>
+          {children}
+          <Toaster />
+        </body>
+      </html>
+    )
+  }
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          'min-h-screen bg-background font-sans antialiased',
-          inter.variable
+          'min-h-screen bg-background font-sans antialiased'
         )}
       >
         <div className="flex min-h-screen w-full">
