@@ -11,12 +11,8 @@ export default function AuthLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body>
-        <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
-          {children}
-        </div>
-      </body>
-    </html>
+    <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
+      {children}
+    </div>
   );
 }

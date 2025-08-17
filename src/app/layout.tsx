@@ -23,15 +23,15 @@ export default function RootLayout({
     }
   }, [requireAuth, pathname, user, loading]);
 
-
-  if (pathname === '/auth') {
+  if (loading) {
     return (
-      <html lang="en" suppressHydrationWarning>
-        <body>
-          {children}
-          <Toaster />
-        </body>
-      </html>
+        <html lang="en" suppressHydrationWarning>
+            <body>
+                <div className="flex min-h-screen w-full items-center justify-center">
+                    <p>Loading...</p>
+                </div>
+            </body>
+        </html>
     )
   }
 
@@ -42,13 +42,17 @@ export default function RootLayout({
           'min-h-screen bg-background font-sans antialiased'
         )}
       >
-        <div className="flex min-h-screen w-full">
-          <MainSidebar />
-          <div className="flex flex-1 flex-col">
-            <Header />
-            <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+        {pathname === '/auth' ? (
+          children
+        ) : (
+          <div className="flex min-h-screen w-full">
+            <MainSidebar />
+            <div className="flex flex-1 flex-col">
+              <Header />
+              <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+            </div>
           </div>
-        </div>
+        )}
         <Toaster />
       </body>
     </html>
