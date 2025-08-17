@@ -45,3 +45,20 @@ export interface Metric {
   doctorHours: number;
   coachHours: number;
 }
+
+export interface CarePlan {
+  introduction: string;
+  sections: CarePlanSection[];
+}
+
+export interface CarePlanSection {
+  title: string;
+  content: string;
+  tasks: CarePlanTask[];
+}
+
+export interface CarePlanTask {
+  id: string;
+  description: string;
+  isCompleted: boolean;
+}

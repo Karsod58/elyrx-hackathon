@@ -8,6 +8,7 @@ import {
   GanttChartSquare,
   Gauge,
   MessageSquare,
+  HeartPulse,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
@@ -17,6 +18,7 @@ const navItems = [
   { href: '/communications', label: 'Communications', icon: MessageSquare },
   { href: '/decisions', label: 'Decisions', icon: GanttChartSquare },
   { href: '/metrics', label: 'Metrics', icon: Activity },
+  { href: '/care-plan', label: 'Care Plan', icon: HeartPulse },
 ];
 
 interface MainSidebarProps {
