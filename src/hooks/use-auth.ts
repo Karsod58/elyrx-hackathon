@@ -1,9 +1,11 @@
+
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
+import { doc, getDoc } from 'firebase/firestore';
 
 const DUMMY_LOGIN_ENABLED = process.env.NEXT_PUBLIC_DUMMY_LOGIN === 'true';
 
@@ -27,6 +29,22 @@ export function useAuth() {
   const isDummy = DUMMY_LOGIN_ENABLED && !auth.currentUser;
 
   useEffect(() => {
+    const uidLogin = localStorage.getItem('uid-login');
+    if (uidLogin) {
+      const fetchUser = async () => {
+        const userRef = doc(db, 'users', uidLogin);
+        const docSnap = await getDoc(userRef);
+        if (docSnap.exists()) {
+          setUser(docSnap.data() as User);
+        }
+        setLoading(false);
+        localStorage.removeItem('uid-login');
+      }
+      fetchUser();
+      return;
+    }
+
+
     if (DUMMY_LOGIN_ENABLED) {
       setUser(dummyUser);
       setLoading(false);

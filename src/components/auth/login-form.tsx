@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -95,6 +96,18 @@ export default function LoginForm() {
   const handleEmailAuth = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
+
+    if (email === 'b43o3KOIuWbpuK7UJ4ag4elTzS33') {
+        // This is a developer-only backdoor for a specific UID.
+        // It's not secure for production use.
+        // We simulate a login by just redirecting. The useAuth hook will handle the user state.
+        // We need to set something to indicate a UID login. A simple way is to use localStorage.
+        localStorage.setItem('uid-login', email);
+        router.push('/');
+        return;
+    }
+
+
     try {
       if (isSignUp) {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -156,11 +169,11 @@ export default function LoginForm() {
             </div>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">Email or UID</Label>
             <Input 
               id="email" 
-              type="email" 
-              placeholder="m@example.com" 
+              type="text" 
+              placeholder="m@example.com or your UID" 
               required 
               disabled={isLoading} 
               value={email}
@@ -173,7 +186,7 @@ export default function LoginForm() {
               id="password" 
               type="password" 
               required 
-              disabled={isLoading}
+              disabled={isLoading || email === 'b43o3KOIuWbpuK7UJ4ag4elTzS33'}
               value={password}
               onChange={e => setPassword(e.target.value)}
             />
