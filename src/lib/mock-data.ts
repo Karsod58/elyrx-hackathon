@@ -26,6 +26,10 @@ export const currentStatus: CurrentStatusItem[] = [
     { metric: "Sleep Score", value: "85", change: "+12%", unit: "/100" },
     { metric: "VO2 Max", value: "45", change: "+15%", unit: "mL/kg/min" },
     { metric: "Stress Level", value: "Low", change: "-25%", unit: "" },
+    { metric: "Blood Pressure", value: "120/80", change: "-5%", unit: "mmHg" },
+    { metric: "HRV", value: "55", change: "+10%", unit: "ms" },
+    { metric: "Body Fat %", value: "18", change: "-2%", unit: "%" },
+    { metric: "Active Calories", value: "500", change: "+20%", unit: "kcal" },
 ];
 
 export const chatLog: ChatMessage[] = [
