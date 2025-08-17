@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
@@ -15,6 +15,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
 
 const getTitleFromPath = (path: string) => {
   if (path === '/') return 'Dashboard';
@@ -25,6 +29,31 @@ const getTitleFromPath = (path: string) => {
 export default function Header() {
   const pathname = usePathname();
   const pageTitle = getTitleFromPath(pathname);
+  const router = useRouter();
+  const { toast } = useToast();
+  const { user, loading, isDummy } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      if (!isDummy) {
+        await signOut(auth);
+      }
+      toast({ title: 'Logged Out', description: 'You have been successfully logged out.' });
+      router.push('/auth');
+    } catch (error) {
+      console.error("Error signing out:", error);
+      toast({ variant: 'destructive', title: "Logout Error", description: 'Failed to log out. Please try again.' });
+    }
+  };
+
+  const loggedInUser = isDummy ? {
+    displayName: 'Dev User',
+    photoURL: 'https://i.pravatar.cc/150?u=devuser'
+  } : user;
+
+  const getInitials = (name?: string | null) => {
+    return name ? name.split(' ').map(n => n[0]).join('') : '';
+  }
 
   return (
     <header className="flex h-16 items-center justify-between gap-4 border-b bg-card px-4 md:px-6">
@@ -45,29 +74,28 @@ export default function Header() {
         </Sheet>
         <h1 className="text-xl font-semibold">{pageTitle}</h1>
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <Avatar className="h-8 w-8">
-              <AvatarImage src={member.avatarUrl} alt={member.name} />
-              <AvatarFallback>
-                {member.name
-                  .split(' ')
-                  .map((n) => n[0])
-                  .join('')}
-              </AvatarFallback>
-            </Avatar>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>Settings</DropdownMenuItem>
-          <DropdownMenuItem>Support</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>Logout</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {!loading && loggedInUser && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={loggedInUser.photoURL || undefined} alt={loggedInUser.displayName || 'User'} />
+                <AvatarFallback>
+                  {getInitials(loggedInUser.displayName)}
+                </AvatarFallback>
+              </Avatar>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Settings</DropdownMenuItem>
+            <DropdownMenuItem>Support</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </header>
   );
 }

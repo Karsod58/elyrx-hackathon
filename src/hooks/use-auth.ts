@@ -24,6 +24,8 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
+  const isDummy = DUMMY_LOGIN_ENABLED && !auth.currentUser;
+
   useEffect(() => {
     if (DUMMY_LOGIN_ENABLED) {
       setUser(dummyUser);
@@ -45,5 +47,5 @@ export function useAuth() {
       }
   }, [loading, user, router]);
 
-  return { user, loading, requireAuth };
+  return { user, loading, requireAuth, isDummy };
 }
