@@ -106,13 +106,26 @@ export default function LoginForm() {
       router.push('/');
     } catch (error) {
         const firebaseError = error as {code: string, message: string};
-        let friendlyMessage = firebaseError.message;
-        if (firebaseError.code === 'auth/invalid-credential' || firebaseError.code === 'auth/wrong-password') {
-            friendlyMessage = "Incorrect email or password. Please try again.";
-        } else if (firebaseError.code === 'auth/email-already-in-use') {
-            friendlyMessage = "This email is already in use. Please sign in or use a different email.";
+        let friendlyMessage = "An unexpected error occurred. Please try again.";
+        if (firebaseError.code) {
+          switch (firebaseError.code) {
+            case 'auth/invalid-credential':
+            case 'auth/wrong-password':
+            case 'auth/user-not-found': // user-not-found is deprecated but good to have
+              friendlyMessage = "Incorrect email or password. Please try again.";
+              break;
+            case 'auth/email-already-in-use':
+              friendlyMessage = "This email is already in use. Please sign in or use a different email.";
+              break;
+            case 'auth/weak-password':
+              friendlyMessage = "The password is too weak. Please choose a stronger password.";
+              break;
+            default:
+              friendlyMessage = firebaseError.message;
+          }
         }
-        console.error(error);
+        
+        console.error("Firebase Auth Error:", error);
         toast({ variant: 'destructive', title: "Authentication Error", description: friendlyMessage });
     } finally {
         setIsLoading(false);
