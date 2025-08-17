@@ -12,6 +12,19 @@
       ".read": "auth != null",
        // Allow any authenticated user to write to the chat_logs collection.
       ".write": "auth != null"
+    },
+    "members": {
+      "$uid": {
+        // Allow a user to read their own member document
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+
+        "healthEvents": {
+          // Allow a user to read and write their own health events
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid"
+        }
+      }
     }
   }
 }

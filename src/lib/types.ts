@@ -4,6 +4,7 @@ export interface Member {
   age: number;
   persona: string;
   avatarUrl: string;
+  currentStatus: CurrentStatusItem[];
 }
 
 export interface HealthEvent {
