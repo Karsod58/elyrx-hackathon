@@ -1,22 +1,19 @@
 // Import the functions you need from the SDKs you need
-import { initializeApp, getApps, getApp } from "firebase/app";
+import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
 // Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyB2beh-_7J-sY_ja4Nbgwj1_iUzeOWvF0w",
+  authDomain: "poised-defender-465910-j6.firebaseapp.com",
+  projectId: "poised-defender-465910-j6",
+  storageBucket: "poised-defender-465910-j6.firebasestorage.app",
+  messagingSenderId: "241624432888",
+  appId: "1:241624432888:web:4f23ef69d3b9b51afbfb0d"
 };
 
 // Initialize Firebase
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-export { app, auth };
+const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
