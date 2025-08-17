@@ -7,8 +7,10 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
+  User,
 } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc, getDoc } from "firebase/firestore"; 
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import {
@@ -69,11 +71,25 @@ export default function LoginForm() {
     });
   };
 
+  const createUserDocument = async (user: User) => {
+    const userRef = doc(db, 'users', user.uid);
+    const userDoc = await getDoc(userRef);
+    if (!userDoc.exists()) {
+      await setDoc(userRef, {
+        email: user.email,
+        uid: user.uid,
+        createdAt: new Date(),
+      });
+    }
+  };
+
+
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      await createUserDocument(result.user);
       router.push('/');
     } catch (error) {
       handleAuthError(error);
@@ -87,7 +103,8 @@ export default function LoginForm() {
     setIsLoading(true);
     try {
       if (isSignUp) {
-        await createUserWithEmailAndPassword(auth, email, password);
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        await createUserDocument(userCredential.user);
         toast({ title: "Success!", description: "Account created successfully. You are now logged in." });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
