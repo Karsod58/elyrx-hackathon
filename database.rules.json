@@ -1,34 +1,7 @@
 {
+  /* Visit https://firebase.google.com/docs/database/security to learn more about security rules. */
   "rules": {
-    "users": {
-      "$uid": {
-        // Allow users to read and write their own document if they are authenticated.
-        ".read": "auth != null && auth.uid == $uid",
-        ".write": "auth != null && auth.uid == $uid"
-      }
-    },
-    "chat_logs": {
-      "$logId": {
-        // Allow a user to read a chat log if their UID matches the memberId in the document.
-        ".read": "auth != null && auth.uid == resource.data.memberId",
-        // Allow any authenticated user to create a new chat log.
-        // You might want to restrict this further, e.g., only the member or a team member can write.
-        ".write": "auth != null"
-      }
-    },
-    "members": {
-      "$uid": {
-        // Allow a user to read their own member document
-        ".read": "auth != null && auth.uid == $uid",
-        // For now, let's keep writes restricted. In a real app, you'd allow specific fields to be updated.
-        ".write": "auth != null && auth.uid == $uid",
-
-        "healthEvents": {
-          // Allow a user to read and write their own health events
-          ".read": "auth != null && auth.uid == $uid",
-          ".write": "auth != null && auth.uid == $uid"
-        }
-      }
-    }
+    ".read": false,
+    ".write": false
   }
 }
