@@ -2,39 +2,52 @@ import type { FC } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { CurrentStatusItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { ArrowUp, ArrowDown, Minus } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface CurrentStatusGridProps {
   statusItems: CurrentStatusItem[];
+  onMetricChange: (index: number, field: keyof CurrentStatusItem, value: string) => void;
   className?: string;
 }
 
-const TrendIcon: FC<{ change: string }> = ({ change }) => {
-  if (change.startsWith('+')) {
-    return <ArrowUp className="h-4 w-4 text-green-500" />;
-  }
-  if (change.startsWith('-')) {
-    return <ArrowDown className="h-4 w-4 text-red-500" />;
-  }
-  return <Minus className="h-4 w-4 text-muted-foreground" />;
-};
-
-const CurrentStatusGrid: FC<CurrentStatusGridProps> = ({ statusItems, className }) => {
+const CurrentStatusGrid: FC<CurrentStatusGridProps> = ({ statusItems, onMetricChange, className }) => {
   return (
-    <div className={cn('grid grid-cols-2 gap-4 md:grid-cols-2', className)}>
-      {statusItems.map((item) => (
+    <div className={cn('grid grid-cols-1 gap-4 md:grid-cols-2', className)}>
+      {statusItems.map((item, index) => (
         <Card key={item.metric}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{item.metric}</CardTitle>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-medium">{item.metric}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {item.value}
-              <span className="text-base font-normal text-muted-foreground ml-1">{item.unit}</span>
+          <CardContent className="space-y-2">
+             <div className="grid grid-cols-2 gap-2">
+                <div>
+                    <Label htmlFor={`value-${index}`} className="text-xs text-muted-foreground">Value</Label>
+                    <Input 
+                        id={`value-${index}`}
+                        value={item.value}
+                        onChange={(e) => onMetricChange(index, 'value', e.target.value)}
+                        className="text-lg font-bold p-1 h-8"
+                    />
+                </div>
+                 <div>
+                    <Label htmlFor={`unit-${index}`} className="text-xs text-muted-foreground">Unit</Label>
+                    <Input 
+                        id={`unit-${index}`}
+                        value={item.unit}
+                        onChange={(e) => onMetricChange(index, 'unit', e.target.value)}
+                        className="p-1 h-8"
+                    />
+                </div>
             </div>
-            <div className="flex items-center text-xs text-muted-foreground">
-              <TrendIcon change={item.change} />
-              <span className="ml-1">{item.change} from last month</span>
+             <div>
+                <Label htmlFor={`change-${index}`} className="text-xs text-muted-foreground">Change (vs last month)</Label>
+                <Input 
+                    id={`change-${index}`}
+                    value={item.change}
+                    onChange={(e) => onMetricChange(index, 'change', e.target.value)}
+                    className="p-1 h-8"
+                />
             </div>
           </CardContent>
         </Card>

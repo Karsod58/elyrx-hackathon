@@ -18,7 +18,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { Calendar as CalendarIcon, Search } from 'lucide-react';
+import { Calendar as CalendarIcon, Save, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import MemberSummaryCard from './member-summary-card';
@@ -31,9 +31,11 @@ interface DashboardClientProps {
   member: Member;
   events: HealthEvent[];
   currentStatus: CurrentStatusItem[];
+  onMetricChange: (index: number, field: keyof CurrentStatusItem, value: string) => void;
+  onSaveMetrics: () => void;
 }
 
-const DashboardClient: FC<DashboardClientProps> = ({ member, events, currentStatus }) => {
+const DashboardClient: FC<DashboardClientProps> = ({ member, events, currentStatus, onMetricChange, onSaveMetrics }) => {
   const [date, setDate] = useState<DateRange | undefined>();
   const [searchTerm, setSearchTerm] = useState('');
   const [eventType, setEventType] = useState('all');
@@ -57,7 +59,13 @@ const DashboardClient: FC<DashboardClientProps> = ({ member, events, currentStat
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <MemberSummaryCard member={member} className="lg:col-span-1" />
-        <CurrentStatusGrid statusItems={currentStatus} className="lg:col-span-2" />
+        <div className="lg:col-span-2 space-y-4">
+            <CurrentStatusGrid statusItems={currentStatus} onMetricChange={onMetricChange} />
+             <Button onClick={onSaveMetrics}>
+                <Save className="mr-2 h-4 w-4" />
+                Save Metrics
+            </Button>
+        </div>
       </div>
 
       <div className="space-y-4 rounded-lg border bg-card p-4 shadow-sm">

@@ -30,6 +30,7 @@ export interface ChatMessage {
   timestamp: string;
   content: string;
   avatarUrl: string;
+  memberId: string;
 }
 
 export interface Decision {

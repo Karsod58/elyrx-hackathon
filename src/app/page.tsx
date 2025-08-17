@@ -1,35 +1,37 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { doc, getDoc, collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { doc, getDoc, collection, getDocs, query, orderBy, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/hooks/use-auth';
-import type { Member, HealthEvent } from '@/lib/types';
+import type { Member, HealthEvent, CurrentStatusItem } from '@/lib/types';
 import DashboardClient from '@/components/dashboard/dashboard-client';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
   const [member, setMember] = useState<Member | null>(null);
   const [events, setEvents] = useState<HealthEvent[]>([]);
+  const [currentStatus, setCurrentStatus] = useState<CurrentStatusItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchData = async (uid: string) => {
       setLoading(true);
       try {
-        // Fetch member data
         const memberRef = doc(db, 'members', uid);
         const memberSnap = await getDoc(memberRef);
 
         if (memberSnap.exists()) {
-          setMember(memberSnap.data() as Member);
+          const memberData = memberSnap.data() as Member;
+          setMember(memberData);
+          setCurrentStatus(memberData.currentStatus || []);
         } else {
           console.warn(`No member document found for UID: ${uid}`);
-          // Optionally, you could create a default member document here
         }
 
-        // Fetch health events sub-collection
         const eventsRef = collection(db, 'members', uid, 'healthEvents');
         const q = query(eventsRef, orderBy('date', 'asc'));
         const eventsSnap = await getDocs(q);
@@ -49,10 +51,36 @@ export default function DashboardPage() {
     if (user) {
       fetchData(user.uid);
     } else if (!authLoading) {
-        // Handle case where there's no user and auth is not loading
         setLoading(false);
     }
   }, [user, authLoading]);
+  
+  const handleSaveMetrics = async () => {
+    if (!user) return;
+    try {
+        const memberRef = doc(db, 'members', user.uid);
+        await updateDoc(memberRef, {
+            currentStatus: currentStatus
+        });
+        toast({
+            title: 'Success',
+            description: 'Health metrics have been updated.'
+        })
+    } catch (error) {
+        console.error("Error updating metrics:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Failed to update health metrics.'
+        })
+    }
+  };
+  
+  const handleMetricChange = (index: number, field: keyof CurrentStatusItem, value: string) => {
+      const newStatus = [...currentStatus];
+      (newStatus[index] as any)[field] = value;
+      setCurrentStatus(newStatus);
+  }
 
   if (loading || authLoading) {
     return (
@@ -84,7 +112,9 @@ export default function DashboardPage() {
     <DashboardClient
       member={member}
       events={events}
-      currentStatus={member.currentStatus || []}
+      currentStatus={currentStatus}
+      onMetricChange={handleMetricChange}
+      onSaveMetrics={handleSaveMetrics}
     />
   );
 }
