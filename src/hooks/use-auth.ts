@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
@@ -17,11 +17,11 @@ export function useAuth() {
     return () => unsubscribe();
   }, []);
 
-  const requireAuth = () => {
+  const requireAuth = useCallback(() => {
       if(!loading && !user) {
           router.push('/auth');
       }
-  }
+  }, [loading, user, router]);
 
   return { user, loading, requireAuth };
 }

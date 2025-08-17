@@ -7,18 +7,22 @@ import { Toaster } from '@/components/ui/toaster';
 import MainSidebar from '@/components/layout/main-sidebar';
 import Header from '@/components/layout/header';
 import { useAuth } from '@/hooks/use-auth';
+import { useEffect } from 'react';
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { requireAuth } = useAuth();
+  const { requireAuth, user, loading } = useAuth();
   const pathname = usePathname();
 
-  if (pathname !== '/auth') {
-    requireAuth();
-  }
+  useEffect(() => {
+    if (pathname !== '/auth') {
+      requireAuth();
+    }
+  }, [requireAuth, pathname, user, loading]);
+
 
   if (pathname === '/auth') {
     return (
