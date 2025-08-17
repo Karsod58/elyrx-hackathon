@@ -99,7 +99,6 @@ export default function LoginForm() {
       if (isSignUp) {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         await handleUserDocument(userCredential.user);
-        toast({ title: "Success!", description: "Account created successfully. You are now logged in." });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
