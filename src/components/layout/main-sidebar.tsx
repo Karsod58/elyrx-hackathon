@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -9,9 +10,10 @@ import {
   Gauge,
   MessageSquare,
   HeartPulse,
+  Settings,
+  LifeBuoy,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '../ui/button';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: Gauge },
@@ -20,6 +22,11 @@ const navItems = [
   { href: '/metrics', label: 'Metrics', icon: Activity },
   { href: '/care-plan', label: 'Care Plan', icon: HeartPulse },
 ];
+
+const secondaryNavItems = [
+    { href: '/settings', label: 'Settings', icon: Settings },
+    { href: '/support', label: 'Support', icon: LifeBuoy },
+]
 
 interface MainSidebarProps {
   isMobile?: boolean;
@@ -44,6 +51,24 @@ export default function MainSidebar({ isMobile = false }: MainSidebarProps) {
       <div className="flex-1 overflow-auto py-2">
         <nav className="grid items-start px-4 text-sm font-medium">
           {navItems.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
+                {
+                  'bg-muted text-primary': pathname === href,
+                }
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <hr className="my-4" />
+         <nav className="grid items-start px-4 text-sm font-medium">
+          {secondaryNavItems.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
