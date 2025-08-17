@@ -48,98 +48,90 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
         />
         <path
           fill="#1976D2"
-          d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238C42.012,35.846,44,30.138,44,24C44,22.659,43.862,21.35,43.611,20.083z"
+          d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C39.902,35.636,44,29.59,44,24C44,22.659,43.862,21.35,43.611,20.083z"
         />
       </svg>
     );
   }
 
 export default function LoginForm() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const [email, setEmail] = useState(process.env.NEXT_PUBLIC_DUMMY_LOGIN === 'true' ? 'test@example.com' : '');
+  const [password, setPassword] = useState(process.env.NEXT_PUBLIC_DUMMY_LOGIN === 'true' ? 'password123' : '');
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleAuthError = (error: any) => {
-    console.error(error);
-    toast({
-      variant: 'destructive',
-      title: 'Authentication Error',
-      description: error.message || 'An unexpected error occurred.',
-    });
-  };
-
-  const createUserDocument = async (user: User) => {
+  const handleUserDocument = async (user: User) => {
     const userRef = doc(db, 'users', user.uid);
-    const userDoc = await getDoc(userRef);
-    if (!userDoc.exists()) {
+    const docSnap = await getDoc(userRef);
+
+    if (!docSnap.exists()) {
       await setDoc(userRef, {
-        email: user.email,
         uid: user.uid,
-        createdAt: new Date(),
+        email: user.email,
+        displayName: user.displayName,
+        photoURL: user.photoURL,
+        createdAt: new Date()
       });
     }
-  };
-
+  }
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
-    const provider = new GoogleAuthProvider();
     try {
+      const provider = new GoogleAuthProvider();
       const result = await signInWithPopup(auth, provider);
-      await createUserDocument(result.user);
+      await handleUserDocument(result.user);
       router.push('/');
     } catch (error) {
-      handleAuthError(error);
+      console.error(error);
+      toast({ variant: 'destructive', title: "Error", description: 'Failed to sign in with Google' });
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleEmailAuth = async (e: React.FormEvent) => {
+  const handleEmailAuth = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     try {
       if (isSignUp) {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        await createUserDocument(userCredential.user);
+        await handleUserDocument(userCredential.user);
         toast({ title: "Success!", description: "Account created successfully. You are now logged in." });
       } else {
         await signInWithEmailAndPassword(auth, email, password);
       }
       router.push('/');
     } catch (error) {
-      handleAuthError(error);
+        const firebaseError = error as {code: string, message: string};
+        let friendlyMessage = firebaseError.message;
+        if (firebaseError.code === 'auth/invalid-credential' || firebaseError.code === 'auth/wrong-password') {
+            friendlyMessage = "Incorrect email or password. Please try again.";
+        } else if (firebaseError.code === 'auth/email-already-in-use') {
+            friendlyMessage = "This email is already in use. Please sign in or use a different email.";
+        }
+        console.error(error);
+        toast({ variant: 'destructive', title: "Authentication Error", description: friendlyMessage });
     } finally {
-      setIsLoading(false);
+        setIsLoading(false);
     }
   };
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle className="text-2xl">{isSignUp ? 'Sign Up' : 'Sign In'}</CardTitle>
-        <CardDescription>
-          Enter your details below to {isSignUp ? 'create an account' : 'sign in'}.
-        </CardDescription>
-      </CardHeader>
+    <Card className="mx-auto max-w-sm">
       <form onSubmit={handleEmailAuth}>
+        <CardHeader>
+          <CardTitle className="text-2xl">{isSignUp ? 'Create an account' : 'Sign In'}</CardTitle>
+          <CardDescription>
+            {isSignUp ? 'Enter your details to create an account' : 'Enter your credentials to access your account'}
+          </CardDescription>
+        </CardHeader>
         <CardContent className="grid gap-4">
-          <Button
-            variant="outline"
-            className="w-full"
-            type="button"
-            onClick={handleGoogleSignIn}
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-                <GoogleIcon className="mr-2 h-4 w-4" />
-            )}
-            Sign in with Google
+          <Button variant="outline" type="button" onClick={handleGoogleSignIn} disabled={isLoading}>
+              <GoogleIcon className="mr-2" />
+              Sign in with Google
           </Button>
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
