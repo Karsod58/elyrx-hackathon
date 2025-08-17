@@ -14,9 +14,6 @@ import {
   LifeBuoy,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/hooks/use-auth';
-import { Avatar, AvatarImage, AvatarFallback } from '../ui/avatar';
-import { Skeleton } from '../ui/skeleton';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: Gauge },
@@ -37,23 +34,11 @@ interface MainSidebarProps {
 
 export default function MainSidebar({ isMobile = false }: MainSidebarProps) {
   const pathname = usePathname();
-  const { user, loading, isDummy } = useAuth();
-
+  
   const containerClasses = cn(
     'h-full flex-col border-r bg-card text-card-foreground',
     isMobile ? 'flex' : 'hidden md:flex'
   );
-
-  const loggedInUser = isDummy ? {
-    displayName: 'Dev User',
-    email: 'dev@example.com',
-    photoURL: 'https://i.pravatar.cc/150?u=devuser'
-  } : user;
-
-  const getInitials = (name?: string | null) => {
-    return name ? name.split(' ').map(n => n[0]).join('') : '';
-  }
-
 
   return (
     <div className={cn('w-[240px]', containerClasses)}>
@@ -101,29 +86,6 @@ export default function MainSidebar({ isMobile = false }: MainSidebarProps) {
                 </Link>
               ))}
             </nav>
-
-            <div className='border-t mt-4 pt-4'>
-            {loading ? (
-                <div className='flex items-center gap-3 px-3 py-2'>
-                    <Skeleton className="h-10 w-10 rounded-full" />
-                    <div className='flex flex-col gap-2'>
-                        <Skeleton className="h-4 w-24" />
-                        <Skeleton className="h-3 w-32" />
-                    </div>
-                </div>
-            ) : loggedInUser && (
-                <div className='flex items-center gap-3 px-3 py-2'>
-                    <Avatar className="h-10 w-10">
-                        <AvatarImage src={loggedInUser.photoURL || undefined} />
-                        <AvatarFallback>{getInitials(loggedInUser.displayName)}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                        <p className='text-sm font-semibold'>{loggedInUser.displayName}</p>
-                        <p className='text-xs text-muted-foreground'>{loggedInUser.email}</p>
-                    </div>
-                </div>
-            )}
-            </div>
         </div>
       </div>
     </div>
